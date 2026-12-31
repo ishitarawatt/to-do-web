@@ -6,6 +6,13 @@ function saveTasks() {
   localStorage.setItem("tasks", JSON.stringify(tasks));
 }
 
+function makeButton(label, onClick) {
+  const button = document.createElement("button");
+  button.textContent = label;
+  button.onclick = onClick;
+  return button;
+}
+
 function renderTasks(filter = "all") {
   taskList.innerHTML = "";
 
@@ -18,14 +25,19 @@ function renderTasks(filter = "all") {
     const li = document.createElement("li");
     li.className = task.completed ? "completed" : "";
 
-    li.innerHTML = `
-      <span onclick="toggleTask(${index})">${task.text}</span>
-      <div class="actions">
-        <button onclick="editTask(${index})">Edit</button>
-        <button onclick="deleteTask(${index})">Delete</button>
-      </div>
-    `;
+    // textContent shows the task exactly as typed, so HTML in it never runs
+    const text = document.createElement("span");
+    text.textContent = task.text;
+    text.onclick = () => toggleTask(index);
 
+    const actions = document.createElement("div");
+    actions.className = "actions";
+    actions.append(
+      makeButton("Edit", () => editTask(index)),
+      makeButton("Delete", () => deleteTask(index))
+    );
+
+    li.append(text, actions);
     taskList.appendChild(li);
   });
 
